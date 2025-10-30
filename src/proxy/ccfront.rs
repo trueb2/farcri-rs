@@ -25,7 +25,7 @@ pub(super) async fn run_frontend(
     let mut current_benchmark = None;
     loop {
         // Read from target
-        let msg = time::timeout(time::Duration::from_secs(20), target_link.recv())
+        let msg = time::timeout(time::Duration::from_secs(120), target_link.recv())
             .await
             .map_err(|_| anyhow::anyhow!("Timed out while waiting for a downstream message."))??;
 

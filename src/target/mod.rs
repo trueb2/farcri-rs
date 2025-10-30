@@ -25,6 +25,9 @@ use panic_rtt_target as _;
 #[cfg(feature = "stm32f4xx-hal")]
 use stm32f4xx_hal as _;
 
+#[cfg(feature = "stm32l4xx-hal")]
+use stm32l4xx_hal as _;
+
 // --------------------------------------------------------------------------
 
 #[cfg(feature = "rtt-target")]
@@ -38,6 +41,9 @@ use self::logger_rtt::Comm;
 #[cfg(feature = "cortex-m-rt")]
 mod cortex_m_time;
 
+#[cfg(feature = "stm32l4")]
+mod stm32l4_init;
+
 #[cfg(feature = "target_std")]
 mod std_time;
 
@@ -49,7 +55,13 @@ mod std_time;
 static _UNUSED: fn() = || main(|_| {});
 
 pub fn main(groups: impl FnOnce(&mut crate::bencher::Criterion)) -> ! {
-    #[cfg(feature = "cortex-m-rt")]
+    #[cfg(all(feature = "cortex-m-rt", feature = "stm32l4"))]
+    {
+        let p = cortex_m::Peripherals::take().unwrap();
+        stm32l4_init::init(p.SYST);
+    }
+
+    #[cfg(all(feature = "cortex-m-rt", not(feature = "stm32l4")))]
     {
         let p = cortex_m::Peripherals::take().unwrap();
         cortex_m_time::init(p.SYST);

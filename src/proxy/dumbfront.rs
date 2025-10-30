@@ -13,7 +13,7 @@ pub(super) async fn run_frontend(
     let origin = std::time::Instant::now();
 
     loop {
-        let msg = time::timeout(time::Duration::from_secs(20), target_link.recv())
+        let msg = time::timeout(time::Duration::from_secs(120), target_link.recv())
             .await
             .map_err(|_| anyhow::anyhow!("Timed out while waiting for a message."))??;
 
@@ -29,6 +29,12 @@ pub(super) async fn run_frontend(
         log::info!("{:?}", msg);
 
         if let protocol::UpstreamMessage::MeasurementComplete { .. } = msg {
+            target_link
+                .send(&protocol::DownstreamMessage::Continue)
+                .await?;
+        }
+
+        if let protocol::UpstreamMessage::FinishedBenchmarkGroup = msg {
             target_link
                 .send(&protocol::DownstreamMessage::Continue)
                 .await?;

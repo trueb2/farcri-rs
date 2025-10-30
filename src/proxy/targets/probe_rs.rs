@@ -66,6 +66,54 @@ impl Target for NucleoF401re {
     }
 }
 
+#[derive(Debug)]
+pub struct Stm32L476vg;
+
+impl Target for Stm32L476vg {
+    fn target_arch(&self) -> Arch {
+        Arch::CORTEX_M4F
+    }
+
+    fn cargo_features(&self) -> &[&str] {
+        &["target_stm32l476vg"]
+    }
+
+    fn prepare_build(&self) -> Pin<Box<dyn Future<Output = Result<Box<dyn BuildSetup>>>>> {
+        Box::pin(async {
+            match super::ldscript::RtLdscriptSetup::new(
+                b"
+                MEMORY
+                {
+                  /* NOTE K = KiBi = 1024 bytes */
+                  /* STM32L476RG: 1MB Flash, 96KB SRAM1, 32KB SRAM2 */
+                  FLASH : ORIGIN = 0x08000000, LENGTH = 1024K
+                  RAM : ORIGIN = 0x20000000, LENGTH = 96K
+                  RAM2 : ORIGIN = 0x10000000, LENGTH = 32K
+                }
+
+                _stack_start = ORIGIN(RAM) + LENGTH(RAM);
+            ",
+            )
+            .await
+            {
+                Ok(x) => Ok(Box::new(x) as _),
+                Err(x) => Err(x.into()),
+            }
+        })
+    }
+
+    fn connect(&self) -> Pin<Box<dyn Future<Output = Result<Box<dyn DebugProbe>>>>> {
+        Box::pin(async {
+            spawn_blocking(|| {
+                ProbeRsDebugProbe::new("0483:374b".try_into().unwrap(), "stm32l476rg".into())
+                    .map(|x| Box::new(x) as _)
+            })
+            .await
+            .unwrap()
+        })
+    }
+}
+
 struct ProbeRsDebugProbe {
     session: Arc<Mutex<probe_rs::Session>>,
 }
@@ -139,8 +187,8 @@ impl DebugProbe for ProbeRsDebugProbe {
     }
 }
 
-const POLL_INTERVAL: Duration = Duration::from_millis(30);
-const RTT_ATTACH_TIMEOUT: Duration = Duration::from_millis(500);
+const POLL_INTERVAL: Duration = Duration::from_millis(100);
+const RTT_ATTACH_TIMEOUT: Duration = Duration::from_millis(10000);
 
 #[derive(thiserror::Error, Debug)]
 enum AttachRttError {

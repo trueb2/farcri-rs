@@ -67,7 +67,10 @@ type DynAsyncReadWrite<'a> = Pin<Box<dyn AsyncReadWrite + 'a>>;
 pub trait AsyncReadWrite: AsyncRead + AsyncWrite {}
 impl<T: AsyncRead + AsyncWrite + ?Sized> AsyncReadWrite for T {}
 
-pub static TARGETS: &[(&str, &dyn Target)] = &[("nucleo_f401re", &probe_rs::NucleoF401re)];
+pub static TARGETS: &[(&str, &dyn Target)] = &[
+    ("nucleo_f401re", &probe_rs::NucleoF401re),
+    ("stm32l476vg", &probe_rs::Stm32L476vg),
+];
 
 #[derive(Debug)]
 struct OverrideTargetArch<T>(Arch, T);

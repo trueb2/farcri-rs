@@ -1,6 +1,6 @@
 //! FarCri.rs: Criterion.rs on Remote Target
 #![cfg_attr(feature = "role_target", no_std)]
-#![cfg_attr(not(feature = "role_target"), crate_type = "dylib")]
+// #![cfg_attr(not(feature = "role_target"), crate_type = "dylib")]
 #![deny(unsafe_op_in_unsafe_fn)]
 
 // -------------------------------------------------------------------------
@@ -25,6 +25,10 @@ pub use self::proxy::main;
 #[cfg(feature = "cortex-m-rt")]
 #[doc(hidden)]
 pub extern crate cortex_m_rt;
+
+#[cfg(feature = "stm32l4")]
+#[doc(hidden)]
+pub extern crate stm32l4;
 
 mod target;
 
